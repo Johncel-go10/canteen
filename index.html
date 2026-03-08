@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <title>Sel's Canteen</title>
+    <style>
+        :root {
+            --bg-mint: #a8f0e0; 
+            --border-dark: #000000;
+            --white: #ffffff;
+            --text-main: #000000; 
+        }
+        body {
+            background-color: var(--bg-mint);
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+        }
+        .app-container { width: 100%; max-width: 375px; text-align: center; }
+        .header-box {
+            background: var(--white);
+            padding: 20px 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 3px solid var(--border-dark);
+            box-shadow: 5px 5px 0px rgba(0,0,0,1);
+        }
+        .badge { font-size: 1.3rem; font-weight: 900; text-transform: uppercase; margin: 0; }
+        .nav-btn, .save-btn, .cancel-btn {
+            display: block; width: 100%; padding: 16px; margin: 15px 0;
+            border-radius: 8px; border: 3px solid var(--border-dark);
+            background: var(--white); font-size: 1rem; font-weight: bold;
+            color: var(--text-main); cursor: pointer; box-shadow: 4px 4px 0px rgba(0,0,0,1);
+            transition: all 0.1s;
+        }
+        .nav-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px rgba(0,0,0,1); }
+        .save-btn { background: #000; color: #fff; } 
+        .cancel-btn { background: #fff; color: #000; opacity: 0.7; }
+        .info-form { text-align: left; margin: 20px 0; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 5px; }
+        .input-group input {
+            width: 100%; padding: 12px; border: 3px solid var(--border-dark);
+            border-radius: 8px; font-size: 1rem; box-sizing: border-box;
+        }
+        .menu-item {
+            background: var(--white); padding: 15px; margin: 10px 0; border-radius: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 3px solid var(--border-dark); font-weight: bold; box-shadow: 3px 3px 0px rgba(0,0,0,1);
+        }
+        .cart-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 2px solid #eee; }
+        .history-card {
+            background: white; padding: 15px; border-radius: 8px; margin-bottom: 12px;
+            border: 3px solid var(--border-dark); text-align: left; box-shadow: 3px 3px 0px rgba(0,0,0,1);
+        }
+        .print-btn { background: #fff; border: 2px solid #000; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .hidden { display: none; }
+        h2 { margin: 20px 0; font-weight: 900; letter-spacing: -1px; }
+        @media print {
+            body * { visibility: hidden; }
+            .print-section, .print-section * { visibility: visible; }
+            .print-section { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <section id="home-screen" class="screen">
+            <div class="header-box"><h1 class="badge">Canteen Menu</h1></div>
+            <h2 id="welcome-text">Welcome, Students</h2>
+            <button class="nav-btn" onclick="showScreen('menu-screen')">Order Food</button>
+            <button class="nav-btn" onclick="showScreen('cart-screen')">My Cart (<span id="cart-count">0</span>)</button>
+            <button class="nav-btn" onclick="showScreen('history-screen')">Order History</button>
+            <button class="nav-btn" onclick="showScreen('about-screen')">About Us</button>
+            <button class="nav-btn" onclick="showScreen('settings-screen')">Settings</button>
+        </section>
+
+        <section id="menu-screen" class="screen hidden">
+            <div class="header-box"><h1 class="badge">Today's Menu</h1></div>
+            <div id="menu-list"></div>
+            <button class="nav-btn" onclick="showScreen('home-screen')">Back Home</button>
+        </section>
+
+        <section id="cart-screen" class="screen hidden">
+            <div class="header-box"><h1 class="badge">Your Cart</h1></div>
+            <div class="info-form">
+                <div class="input-group">
+                    <label>Student Name:</label>
+                    <input type="text" id="student-name" placeholder="Enter name to order">
+                </div>
+            </div>
+            <div id="cart-items" class="info-form" style="background:white; padding:15px; border-radius:8px; border:3px solid #000;"></div>
+            <div class="header-box" style="margin-top:10px;">
+                <h3>Total: <span id="cart-total">₱0</span></h3>
+            </div>
+            <button class="save-btn" onclick="checkout()">Confirm Order</button>
+            <button class="nav-btn" onclick="showScreen('home-screen')">Go Back</button>
+        </section>
+
+        <section id="history-screen" class="screen hidden">
+            <div class="header-box"><h1 class="badge">Records</h1></div>
+            <div id="history-list"></div>
+            <button class="cancel-btn" onclick="clearHistory()">Reset All Records</button>
+            <button class="nav-btn" onclick="showScreen('home-screen')">Back</button>
+        </section>
+
+        <section id="settings-screen" class="screen hidden">
+            <div class="header-box"><h1 class="badge">Settings</h1></div>
+            <div class="info-form">
+                <div class="input-group"><label>Canteen Name:</label><input type="text" id="edit-name"></div>
+                <div class="input-group"><label>Location:</label><input type="text" id="edit-loc"></div>
+                <div class="input-group"><label>Hours:</label><input type="text" id="edit-hours"></div>
+            </div>
+            <button class="save-btn" onclick="saveSettings()">Save Changes</button>
+            <button class="nav-btn" onclick="showScreen('home-screen')">Cancel</button>
+        </section>
+
+        <section id="about-screen" class="screen hidden">
+            <div class="header-box"><h1 class="badge">Canteen Info</h1></div>
+            <div class="info-form" style="background:white; padding:15px; border-radius:8px; border:3px solid #000;">
+                <p><strong>Canteen Name:</strong> <span id="display-name"></span></p>
+                <p><strong>Place:</strong> <span id="display-loc"></span></p>
+                <p><strong>Time:</strong> <span id="display-hours"></span></p>
+            </div>
+            <button class="nav-btn" onclick="showScreen('home-screen')">Back</button>
+        </section>
+        <div id="print-area" class="print-section"></div>
+    </div>
+    <script src="jscript.js"></script>
+</body>
+</html>
